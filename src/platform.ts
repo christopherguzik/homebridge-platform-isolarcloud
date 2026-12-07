@@ -95,6 +95,7 @@ class PlatformISolarCloud {
 
   setupPowerStation(powerStation: ISolarCloudPowerStationsAPI) {
     const tiles: { [key: string]: Tile } = {};
+    const missingFields = new Set<string>();
 
     // Solar tile keeps the ORIGINAL uuid so existing installs keep their tile
     const solarUuid = hap.uuid.generate(powerStation.id);
@@ -122,13 +123,24 @@ class PlatformISolarCloud {
       pollInProgress = true;
       try {
         const values = await powerStation.getEnergyFlow(this.fields, this.logRaw);
+        const newlyMissing: string[] = [];
         Object.keys(tiles).forEach(key => {
           const watts = values[key];
           if (watts === undefined) {
-            const source = `fields.${key}`;
-            this.log.warn(`No value found for "${key}" at "${source}" (enable logRaw to inspect the data)`);
+            if (!missingFields.has(key)) {
+              missingFields.add(key);
+              newlyMissing.push(`fields.${key} = "${this.fields[key]}"`);
+            }
             return;
           }
+          missingFields.delete(key);
+        });
+        if (newlyMissing.length) {
+          this.log.warn(`${powerStation.name}: No value found for ${newlyMissing.join(', ')} (enable logRaw to inspect the data)`);
+        }
+        Object.keys(tiles).forEach(key => {
+          const watts = values[key];
+          if (watts === undefined) return;
           this.log.debug(`${powerStation.name} ${key} = ${watts} W`);
           tiles[key].sensor
             .getCharacteristic(hap.Characteristic.CurrentAmbientLightLevel)

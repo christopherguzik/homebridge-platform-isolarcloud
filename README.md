@@ -75,6 +75,8 @@ Field names depend on your plant, so you map them yourself once:
 
 Solar and House Usage are enabled by default and can each be disabled with `showSolar` or `showHouse`. Their field paths default to `curr_power` and `p83106_map`; set `fields.solar` or `fields.house` to a different path to override them. `Grid Import`, `Grid Export`, `Solar to House`, `Solar to Grid`, `Grid to House`, and `Battery` remain optional custom field mappings and are created only when configured. Sungrow exposes some flow points only through other data responses, and availability varies by plant. The plugin does not infer a flow from total production/consumption because battery charging, battery discharge, and meter placement can make that calculation inaccurate.
 
+If a configured field has no usable value, the plugin warns once per station rather than on every poll. It warns again if the field recovers and later goes missing. Check the configured path against the raw data, or leave an optional field blank to disable its tile.
+
 Check the log carefully before sharing it online, as it may contain names, addresses and plant IDs.
 
 If no house or grid fields appear, your plant may not have a meter that reports them, or the data may be on a different iSolarCloud endpoint. Cumulative energy totals (for example, kWh/MWh values) are not live power readings and should not be mapped to these tiles. Please open an issue if you believe the live values are available but missing.
