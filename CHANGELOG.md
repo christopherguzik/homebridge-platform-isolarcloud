@@ -1,5 +1,9 @@
 # Changes
 
+## 2.1.2
+
+- [Fix] Group missing-field warnings and avoid repeating them on every poll
+
 ## 2.1.1
 
 - [New] Solar and House Usage are enabled by default with configurable field paths and enable/disable options
